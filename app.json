@@ -2,7 +2,7 @@
   "expo": {
     "name": "toplaş",
     "slug": "ptr",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "ptr",
@@ -23,10 +23,13 @@
       }
     },
     "android": {
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "permissions": ["android.permission.ACCESS_FINE_LOCATION"],
+      "package": "town.kurt.ptr"
     },
     "web": {
       "bundler": "metro",
@@ -40,7 +43,11 @@
         "expo-font",
         {
           "fonts": [
-            "node_modules/@expo-google-fonts/ibm-plex-mono/IBMPlexMono_400Regular.ttf"
+            "node_modules/@expo-google-fonts/ibm-plex-mono/IBMPlexMono_400Regular.ttf",
+            "node_modules/@expo-google-fonts/ibm-plex-mono/IBMPlexMono_500Medium.ttf",
+            "node_modules/@expo-google-fonts/ibm-plex-mono/IBMPlexMono_500Medium_Italic.ttf",
+            "node_modules/@expo-google-fonts/ibm-plex-mono/IBMPlexMono_700Bold.ttf",
+            "node_modules/@expo-google-fonts/ibm-plex-mono/IBMPlexMono_700Bold_Italic.ttf"
           ]
         }
       ],

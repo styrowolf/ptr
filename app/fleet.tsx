@@ -24,7 +24,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     padding: 10,
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
   },
   stopName: appStyles.t20b,
   subtitle: appStyles.t16i,

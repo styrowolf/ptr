@@ -27,26 +27,26 @@ import { useTranslation } from "react-i18next";
 const styles = StyleSheet.create({
   title: {
     fontSize: 24,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
-    fontWeight: "bold",
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-B" }),
+    fontWeight: Platform.select({ ios: "bold", android: "normal" }),
   },
   dropdownText: {
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
   },
   text: {
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
   },
   sectionTitle: {
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
     paddingVertical: 10,
   },
   stopItem: {
     padding: 4,
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
   },
   view: {
     flex: 1,

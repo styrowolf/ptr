@@ -13,35 +13,35 @@ import { useTranslation } from "react-i18next";
 const styles = StyleSheet.create({
   title: {
     fontSize: 24,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
-    fontWeight: "bold",
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-B" }),
+    fontWeight: Platform.select({ ios: "bold", android: "normal" }),
   },
   dropdownText: {
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
   },
   text: {
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
   },
   subtitle: {
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
-    fontStyle: "italic",
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-RI" }),
+    fontStyle: Platform.select({ ios: "italic", android: "normal"}),
   },
   linesTableText: {
     fontSize: 20,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
-    fontWeight: "bold",
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-B" }),
+    fontWeight: Platform.select({ ios: "bold", android: "normal" }),
   },
   arrivalItem: {
     padding: 4,
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
   },
   arrivalsHeader: {
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
   },
 });
 

@@ -10,27 +10,27 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 const styles = StyleSheet.create({
   title: {
     fontSize: 24,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
-    fontWeight: "bold",
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-B" }),
+    fontWeight: Platform.select({ ios: "bold", android: "normal" }),
   },
   subtitle: {
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
-    fontStyle: "italic",
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-RI" }),
+    fontStyle: Platform.select({ ios: "italic", android: "normal"}),
   },
   announcementItem: {
     padding: 4,
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
   },
   announcementsHeader: {
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
   },
   linesTableText: {
     fontSize: 20,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
-    fontWeight: "bold",
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-B" }),
+    fontWeight: Platform.select({ ios: "bold", android: "normal" }),
   },
   view: {
     paddingTop: 10,

@@ -20,3 +20,7 @@ expo-env.d.ts
 # @end expo-cli
 
 app-example/
+# Android prebuild output & signing
+android/
+android-jdk
+*.keystore

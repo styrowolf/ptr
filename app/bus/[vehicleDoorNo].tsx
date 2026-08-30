@@ -9,8 +9,8 @@ import {
   useWindowDimensions,
   Platform,
 } from "react-native";
-import MapLibreGL from "@maplibre/maplibre-react-native";
-import { useEffect, useMemo, useRef, useState } from "react";
+import * as MapLibreGL from "@maplibre/maplibre-react-native";
+import { Dispatch, SetStateAction, useEffect, useMemo, useRef, useState } from "react";
 import { ToplasApi } from "@/sdks/typescript";
 import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Entypo, FontAwesome5, FontAwesome6, Ionicons, MaterialCommunityIcons, MaterialIcons } from "@expo/vector-icons";
@@ -21,6 +21,7 @@ import {
   MAP_PADDING,
   MAX_ZOOM,
   selectClosestFeature,
+  selectedStopLayerStyle,
   stopLayerStyle,
 } from "../utils";
 import * as turf from "@turf/turf";
@@ -46,7 +47,7 @@ const styles = StyleSheet.create({
   page: {
     flex: 1,
     //justifyContent: "center",
-    //alignItems: "center",
+    alignItems: "center",
     //backgroundColor: "#F5FCFF",
   },
   map: {
@@ -60,17 +61,33 @@ const styles = StyleSheet.create({
   },
   linesTableText: {
     fontSize: 20,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
-    fontWeight: "bold",
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-B" }),
+    fontWeight: Platform.select({ ios: "bold", android: "normal" }),
   },
   arrivalItem: {
     padding: 4,
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
   },
   arrivalsHeader: {
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
+  },
+  overlay: {
+    position: "absolute",
+    top: 10,
+    backgroundColor: "#ffffffcf",
+    padding: 15,
+    elevation: 10,
+    borderRadius: 10,
+    maxWidth: "90%",
+    shadowRadius: 10,
+    shadowColor: "black",
+    shadowOpacity: 0.2,
+  },
+    overlayText: {
+    fontSize: 16,
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
   },
 });
 
@@ -79,7 +96,7 @@ function makeGeojson(stops: ToplasApi.LineStop[]) {
     stops.map((stop, index) => {
       const point = turf.point(
         [stop.coordinates.x, stop.coordinates.y],
-        { stopName: stop.stopName, direction: stop.direction, index: index },
+        { stopName: stop.stopName, direction: stop.direction, index: index, selected: false },
         { id: stop.stopCode },
       );
       return point;
@@ -122,8 +139,7 @@ export default function BusPage() {
   const [lastTappedStopIndex, setLastTappedStopIndex] = useState<number | null>(
     null,
   );
-  const geojson = useMemo(() => makeGeojson(routeStops), [routeStops]);
-  const showGeojson = useMemo(() => routeStops.length != 0, [routeStops]);
+  const [geojson, setGeojson] = useState(makeGeojson(routeStops));
 
   useEffect(() => {
     if (!lineInfo && lineCode) {
@@ -199,7 +215,7 @@ export default function BusPage() {
       <MapLibreGL.MapView
         style={[styles.map, { flex: 1}]}
         logoEnabled={true}
-        styleURL={ToplasPreferences.getMapStyleUrl()}
+        mapStyle={ToplasPreferences.getMapStyleUrl()}
         ref={(r) => (mapRef.current = r)}
         localizeLabels={true}
       >
@@ -215,36 +231,21 @@ export default function BusPage() {
 
         <MapLibreGL.UserLocation renderMode="native" />
 
-        {showGeojson && <MapLibreGL.ShapeSource
-          id="stops"
-          shape={geojson}
-          hitbox={{ width: 44, height: 44 }}
-          onPress={(e) =>
-            setLastTappedStopIndex(selectClosestFeature(e).properties?.index)
-          }
-        >
-          <MapLibreGL.CircleLayer
-            id="stopCircles"
-            sourceID="stops"
-            maxZoomLevel={20}
-            minZoomLevel={0}
-            style={stopLayerStyle}
-          />
-        </MapLibreGL.ShapeSource>}
-
-        {routeStops
+        <MapMarkers geojson={geojson} setGeojson={setGeojson} bus={bus} lastTappedStopIndex={lastTappedStopIndex} setLastTappedStopIndex={setLastTappedStopIndex}></MapMarkers>
+        
+      </MapLibreGL.MapView>
+      {routeStops
           .filter((e, i) => lastTappedStopIndex == i)
           .map((e, i) => {
             return (
-              <StopMarker
+              <StopOverlay
                 onPress={() => setLastTappedStopIndex(null)}
                 key={`${e.stopCode}-${i}`}
                 stop={e}
               />
             );
           })}
-        {bus && <BusMarker bus={bus} />}
-      </MapLibreGL.MapView>
+      {bus && <BusOverlay bus={bus} />}
       <BottomSheet snapPoints={[120 + bottom, 300 + bottom]} ref={(r) => bottomSheetRef.current = r}>
         <View style={{ paddingHorizontal: 10, paddingTop: 10, paddingBottom: bottom }}>
           <TouchableOpacity onPress={() => { onPressVehicleSection(bottomSheetRef.current, showVehicleInfo, setShowVehicleInfo, showVehicleTasks, setShowVehicleTasks) }}><Text style={styles.text}>{t('vehicleInfo')}</Text></TouchableOpacity>
@@ -272,101 +273,135 @@ function onPressVehicleSection(ref: BottomSheetMethods | null, self: boolean, se
     }
   }
 }
+type SetGeojsonType = Dispatch<SetStateAction<GeoJSON.FeatureCollection<GeoJSON.Point, {
+    stopName: string;
+    direction: string;
+    index: number;
+    selected: boolean;
+}>>>
 
-function StopMarker({
+type SetStopIndexType = Dispatch<SetStateAction<number | null>>
+
+function MapMarkers({
+  geojson,
+  setGeojson,
+  bus,
+  lastTappedStopIndex,
+  setLastTappedStopIndex,
+}: {
+  geojson: GeoJSON.FeatureCollection<GeoJSON.Point, {
+      stopName: string;
+      direction: string;
+      index: number;
+      selected: boolean;
+  }>,
+  setGeojson: SetGeojsonType,
+  bus: ToplasApi.LiveBusIndividual | null,
+  lastTappedStopIndex: number | null,
+  setLastTappedStopIndex: SetStopIndexType,
+}) {
+  const busGeojson = bus ? turf.featureCollection([turf.point([bus.lastLocation.x, bus.lastLocation.y])]) : turf.featureCollection([]);
+
+  return <>
+          <MapLibreGL.ShapeSource
+          id="stops"
+          shape={geojson}
+          hitbox={{ width: 44, height: 44 }}
+          onPress={(e) => {
+            const index = selectClosestFeature(e).properties?.index;
+            if (index == lastTappedStopIndex) {
+              setLastTappedStopIndex(null);
+              setGeojson(turf.featureCollection(geojson.features.map((f) => { f.properties.selected = false; return f; })))
+            } else {
+              setLastTappedStopIndex(index);
+              setGeojson(turf.featureCollection(geojson.features.map((f) => {
+                index == f.properties.index 
+                ? f.properties.selected = true 
+                : f.properties.selected = false;
+                return f;
+              })))
+            }
+          }}
+        >
+          <MapLibreGL.CircleLayer
+            id="stopCircles"
+            sourceID="stops"
+            maxZoomLevel={20}
+            minZoomLevel={0}
+            style={stopLayerStyle}
+            filter={["!", ["get", "selected"]]}
+          />
+          <MapLibreGL.CircleLayer 
+            id="stopCirclesSelected"
+            sourceID="stops"
+            minZoomLevel={0}
+            maxZoomLevel={20}
+            style={selectedStopLayerStyle}
+            filter={["get", "selected"]}
+          />
+        </MapLibreGL.ShapeSource>
+        {/*@ts-ignore*/}
+        <MapLibreGL.Images images={{ "tplsBusMarker": ToplasPreferences.getBusMarkerUrl() }}></MapLibreGL.Images>
+        <MapLibreGL.ShapeSource id="liveBuses" shape={busGeojson} hitbox={{width: 16, height: 16}}> 
+          <MapLibreGL.SymbolLayer
+            id="liveBusesLayer"
+            sourceID="liveBuses"
+            style={{
+              iconImage: "tplsBusMarker",
+              iconSize: 0.3,
+            }}
+          />
+        </MapLibreGL.ShapeSource>
+  </>
+}
+
+
+function StopOverlay({
   stop,
   onPress,
 }: {
   stop: ToplasApi.LineStop;
   onPress?: () => void;
 }) {
-  const styles = StyleSheet.create({
-    stopCircle: {
-      borderWidth: 3,
-      borderRadius: 12,
-      borderStyle: "solid",
-      backgroundColor: "white",
-      height: 24,
-      width: 24,
-      borderColor: "black",
-      zIndex: -100,
-    },
-    stopNameBox: {
-      backgroundColor: "white",
-      borderWidth: 3,
-      padding: 4,
-      borderRadius: 12,
-      zIndex: -100,
-    },
-  });
-
   return (
-    <MapLibreGL.MarkerView
-      coordinate={[stop.coordinates.x, stop.coordinates.y]}
-    >
-      <View style={{ flex: 1, flexDirection: "column", alignItems: "center" }}>
+      <View style={[styles.overlay, { top: 65 }]}>
         <TouchableOpacity onPress={onPress}>
-          <View style={{ height: 10 }}></View>
-          <View style={styles.stopNameBox}>
-            <Text>{stop.stopName}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <MaterialCommunityIcons
+              name="bus-stop"
+              size={24}
+              color="black"
+              style={{ paddingRight: 10, }}
+            />
+            <Text style={styles.overlayText}>{stop.stopName}</Text>
           </View>
         </TouchableOpacity>
       </View>
-    </MapLibreGL.MarkerView>
-  );
+  )
 }
 
-function BusMarker({ bus }: { bus: ToplasApi.LiveBusIndividual }) {
-  const [showText, setShowText] = useState(false);
-
-  const styles = StyleSheet.create({
-    view: {
-      borderWidth: 3,
-      borderRadius: 12,
-      width: 32,
-      height: 32,
-      paddingTop: 5,
-      borderStyle: "solid",
-      textAlign: "center",
-      backgroundColor: "white",
-      zIndex: 100,
-    },
-    stopNameBox: {
-      backgroundColor: "white",
-      borderWidth: 3,
-      padding: 4,
-      borderRadius: 12,
-      zIndex: -100,
-    },
-    tc: {
-      textAlign: "center",
-    },
-  });
-
+function BusOverlay({
+  bus,
+}: {
+  bus: ToplasApi.LiveBusIndividual,
+}) {
   return (
-    <MapLibreGL.MarkerView
-      key={bus.vehicleDoorNo}
-      coordinate={[bus.lastLocation.x, bus.lastLocation.y]}
-    >
-      <TouchableOpacity onPress={() => setShowText(!showText)}>
-        <View style={!showText ? styles.view : styles.stopNameBox}>
-          <FontAwesome6 name="bus-simple" style={styles.tc} size={16} />
-          {showText && (
-            <>
-              <Text style={styles.tc}>{bus.vehicleDoorNo}</Text>
-              <Text>{bus.lastLocationTime}</Text>
-            </>
-          )}
-        </View>
-      </TouchableOpacity>
-    </MapLibreGL.MarkerView>
-  );
+      <View style={[styles.overlay]}>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <FontAwesome6 name="bus-simple" style={{ paddingRight: 10, }} size={16} />
+            <Text style={styles.overlayText}>{bus.lastLocationTime}</Text>
+          </View>
+      </View>
+  )
 }
 
 function VehicleInfo({ bus }: { bus: ToplasApi.LiveBusIndividual | null }) {
   const { t } = useTranslation([], { keyPrefix: "bus" });
   const showSeating = bus?.vehicleInfo.seatingCapacity != 0 
     || bus?.vehicleInfo.fullCapacity != 0;
+  if (!bus) {
+    return <Text style={styles.text}>{t("loading")}</Text>;
+  }
   return (
     <>
       <Text style={styles.text}>{t("plate")}: {bus?.vehiclePlate}</Text>

@@ -1,10 +1,10 @@
 import { Stack, useNavigation } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import MapLibreGL from "@maplibre/maplibre-react-native";
+import * as MapLibreGL from "@maplibre/maplibre-react-native";
 import React, { useEffect, useReducer, useState } from "react";
 import { useFonts } from "expo-font";
-import { IBMPlexMono_700Bold_Italic } from "@expo-google-fonts/ibm-plex-mono";
+import { IBMPlexMono_700Bold_Italic, IBMPlexMono_400Regular, IBMPlexMono_500Medium, IBMPlexMono_700Bold, IBMPlexMono_500Medium_Italic } from "@expo-google-fonts/ibm-plex-mono";
 import { ToplasAPICache, ToplasPreferences } from "./storage";
 // i18n imports start
 import i18n from "i18next";
@@ -65,6 +65,9 @@ function reconstructUrl(url: string, params?: Record<string, string>) {
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     "IBMPlexMono-BI": IBMPlexMono_700Bold_Italic,
+    "IBMPlexMono-R": IBMPlexMono_500Medium,
+    "IBMPlexMono-B": IBMPlexMono_700Bold,
+    "IBMPlexMono-RI": IBMPlexMono_500Medium_Italic,
   });
 
   useEffect(() => {

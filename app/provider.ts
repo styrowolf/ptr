@@ -2,7 +2,7 @@ import { ToplasApi, ToplasApiClient } from "@/sdks/typescript";
 
 export class ToplasDataProvider {
   static client = new ToplasApiClient({
-    environment: () => "https://fra-1.toplas.xyz/",
+    environment: () => "https://fsn-2.toplas.xyz/",
   });
 
   static async getLineInfo(code: string): Promise<ToplasApi.LineInfo> {

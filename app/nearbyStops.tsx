@@ -1,12 +1,13 @@
 import { Link, router, Stack, useNavigation } from "expo-router";
 import { Platform, SafeAreaView, StyleSheet, Text, View } from "react-native";
-import MapLibreGL from "@maplibre/maplibre-react-native";
+import * as MapLibreGL from "@maplibre/maplibre-react-native";
 import {
   getBounds,
   getPadding,
   MAP_BOUNDS,
   MAP_PADDING,
   selectClosestFeature,
+  selectedStopLayerStyle,
   stopLayerStyle,
 } from "./utils";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -76,7 +77,7 @@ function makeGeojson(stops: ToplasApi.NearbyStop[]) {
     stops.map((stop, index) => {
       const point = turf.point(
         [stop.coordinates.x, stop.coordinates.y],
-        { stopName: stop.stopName, direction: stop.direction, index: index },
+        { stopName: stop.stopName, direction: stop.direction, index: index, selected: false },
         { id: stop.stopCode },
       );
       return point;
@@ -108,7 +109,7 @@ export default function NearbyStops() {
     null,
   );
   const safeAreaInsets = useSafeAreaInsets();
-  const geojson = useMemo(() => makeGeojson(stops), [stops]);
+  const [geojson, setGeojson] = useState(makeGeojson(stops));
 
   useEffect(() => {
     if (lastTappedStopIndex != null) {
@@ -136,13 +137,17 @@ export default function NearbyStops() {
     }
   }, [location]);
 
+  useEffect(() => {
+    setGeojson(makeGeojson(stops));
+  }, [stops])
+
   return (
     <View style={styles.view}>
       <Stack.Screen options={{ title: t("title") }} />
       <MapLibreGL.MapView
         style={styles.map}
         logoEnabled={true}
-        styleURL={ToplasPreferences.getMapStyleUrl()}
+        mapStyle={ToplasPreferences.getMapStyleUrl()}
         ref={(r) => (mapRef.current = r)}
       >
         <MapLibreGL.Camera
@@ -169,9 +174,16 @@ export default function NearbyStops() {
           id="stops"
           shape={geojson}
           hitbox={{ width: 44, height: 44 }}
-          onPress={(e) =>
-            setLastTappedStopIndex(selectClosestFeature(e).properties?.index)
-          }
+          onPress={(e) => {
+            const index = selectClosestFeature(e).properties?.index;
+            setLastTappedStopIndex(index);
+            setGeojson(turf.featureCollection(geojson.features.map((f) => {
+              index == f.properties.index 
+              ? f.properties.selected = true 
+              : f.properties.selected = false;
+              return f;
+            })))
+          }}
         >
           <MapLibreGL.CircleLayer
             id="stopCircles"
@@ -179,19 +191,17 @@ export default function NearbyStops() {
             maxZoomLevel={20}
             minZoomLevel={0}
             style={stopLayerStyle}
+            filter={["!", ["get", "selected"]]}
+          />
+          <MapLibreGL.CircleLayer 
+            id="stopCirclesSelected"
+            sourceID="stops"
+            minZoomLevel={0}
+            maxZoomLevel={20}
+            style={selectedStopLayerStyle}
+            filter={["get", "selected"]}
           />
         </MapLibreGL.ShapeSource>
-        {stops
-          .filter((e, i) => lastTappedStopIndex == i)
-          .map((e, i) => {
-            return (
-              <StopMarker
-                onPress={() => setLastTappedStopIndex(null)}
-                key={`${e.stopCode}-${i}`}
-                stop={e}
-              />
-            );
-          })}
       </MapLibreGL.MapView>
       <BottomSheet snapPoints={[220]}>
         <ScrollView

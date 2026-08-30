@@ -17,20 +17,20 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const styles = StyleSheet.create({
   tableText: {
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
     fontSize: 20,
   },
   title: {
     fontSize: 24,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
-    fontWeight: "bold",
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
+    fontWeight: Platform.select({ ios: "bold", android: "normal" }),
   },
   selected: {
     opacity: 0.2,
   },
   dayButtons: {
     fontSize: 16,
-    fontFamily: Platform.select({ ios: "Menlo", android: "monospace" }),
+    fontFamily: Platform.select({ ios: "Menlo", android: "IBMPlexMono-R" }),
   },
 });
 

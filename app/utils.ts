@@ -1,5 +1,5 @@
 import { ToplasApi } from "@/sdks/typescript";
-import MapLibreGL from "@maplibre/maplibre-react-native";
+import * as MapLibreGL from "@maplibre/maplibre-react-native";
 import OnPressEvent from "@maplibre/maplibre-react-native/javascript/types/OnPressEvent";
 
 export function chunkArray<T>(array: T[], chunkSize: number): T[][] {
@@ -116,5 +116,12 @@ export const stopLayerStyle = {
   circleRadius: 8,
   circleColor: "white",
   circleStrokeColor: "black",
+  circleStrokeWidth: 3,
+} satisfies MapLibreGL.CircleLayerStyle;
+
+export const selectedStopLayerStyle = {
+  circleRadius: 8,
+  circleColor: "white",
+  circleStrokeColor: "#808080",
   circleStrokeWidth: 3,
 } satisfies MapLibreGL.CircleLayerStyle;

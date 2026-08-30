@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { Dropdown } from "react-native-element-dropdown";
 import ToplasLanguageModule from "./languageProvider";
 import i18n, { use } from "i18next";
-import MapLibreGL from "@maplibre/maplibre-react-native";
+import * as MapLibreGL from "@maplibre/maplibre-react-native";
 import { ENABLE_OFFLINE_MAP_SETTINGS, MAP_BOUNDS } from "./utils";
 import OfflinePack from "@maplibre/maplibre-react-native/javascript/modules/offline/OfflinePack";
 import { OfflinePackError, OfflineProgressStatus } from "@maplibre/maplibre-react-native/javascript/modules/offline/offlineManager";

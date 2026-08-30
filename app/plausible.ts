@@ -127,7 +127,7 @@ export function Plausible(options: PlausibleInitOptions) {
 
 const plausible = Plausible({
     domain: "toplas",
-    apiHost: "https://pl.fra-1.toplas.xyz",
+    apiHost: "https://pl.fsn-2.toplas.xyz",
     uaAsProps: true,
 });
 

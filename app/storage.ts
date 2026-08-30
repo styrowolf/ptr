@@ -150,7 +150,11 @@ export class ToplasPreferences {
 
   public static getMapStyleUrl(): string {
     const style = this.getMapStyle();
-    return `https://fra-1.toplas.xyz/maplibre_styles/${style}.json`;
+    return `https://fsn-2.toplas.xyz/maplibre_styles/${style}.json`;
+  }
+
+  public static getBusMarkerUrl(): string {
+    return "https://fsn-2.toplas.xyz/static/bus-marker.png"
   }
 
   // Language
